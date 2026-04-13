@@ -33,7 +33,7 @@ interface McpCodeResponse {
   }
 }
 
-export const CodeSearchTool = Tool.define("codesearch", {
+export const CodeSearchTool = Tool.define("search_code", {
   description: DESCRIPTION,
   parameters: z.object({
     query: z
@@ -52,7 +52,7 @@ export const CodeSearchTool = Tool.define("codesearch", {
   }),
   async execute(params, ctx) {
     await ctx.ask({
-      permission: "codesearch",
+      permission: "search_code",
       patterns: [params.query],
       always: ["*"],
       metadata: {

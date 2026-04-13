@@ -56,7 +56,7 @@ const makeCtx = () => {
   return { ctx, calls }
 }
 
-describe("tool.apply_patch freeform", () => {
+describe("tool.patch_file freeform", () => {
   test("requires patchText", async () => {
     const { ctx } = makeCtx()
     await expect(execute({ patchText: "" }, ctx)).rejects.toThrow("patchText is required")
@@ -64,7 +64,7 @@ describe("tool.apply_patch freeform", () => {
 
   test("rejects invalid patch format", async () => {
     const { ctx } = makeCtx()
-    await expect(execute({ patchText: "invalid patch" }, ctx)).rejects.toThrow("apply_patch verification failed")
+    await expect(execute({ patchText: "invalid patch" }, ctx)).rejects.toThrow("patch_file verification failed")
   })
 
   test("rejects empty patch", async () => {
@@ -292,7 +292,7 @@ describe("tool.apply_patch freeform", () => {
         const patchText = "*** Begin Patch\n*** Update File: missing.txt\n@@\n-nope\n+better\n*** End Patch"
 
         await expect(execute({ patchText }, ctx)).rejects.toThrow(
-          "apply_patch verification failed: Failed to read file to update",
+          "patch_file verification failed: Failed to read file to update",
         )
       },
     })
@@ -338,7 +338,7 @@ describe("tool.apply_patch freeform", () => {
       fn: async () => {
         const patchText = "*** Begin Patch\n*** Frobnicate File: foo\n*** End Patch"
 
-        await expect(execute({ patchText }, ctx)).rejects.toThrow("apply_patch verification failed")
+        await expect(execute({ patchText }, ctx)).rejects.toThrow("patch_file verification failed")
       },
     })
   })
@@ -355,7 +355,7 @@ describe("tool.apply_patch freeform", () => {
 
         const patchText = "*** Begin Patch\n*** Update File: modify.txt\n@@\n-missing\n+changed\n*** End Patch"
 
-        await expect(execute({ patchText }, ctx)).rejects.toThrow("apply_patch verification failed")
+        await expect(execute({ patchText }, ctx)).rejects.toThrow("patch_file verification failed")
         expect(await fs.readFile(target, "utf-8")).toBe("line1\nline2\n")
       },
     })
@@ -559,6 +559,42 @@ EOF`
         await execute({ patchText }, ctx)
         // Result has ASCII quotes because that's what the patch specifies
         expect(await fs.readFile(target, "utf-8")).toBe(`He said "hi"\nsome${emDash}dash\nend\n`)
+      },
+    })
+  })
+
+  test("preserves CRLF line endings on update", async () => {
+    await using fixture = await tmpdir()
+    const { ctx } = makeCtx()
+
+    await Instance.provide({
+      directory: fixture.path,
+      fn: async () => {
+        const target = path.join(fixture.path, "crlf.txt")
+        await fs.writeFile(target, "alpha\r\nbeta\r\ngamma\r\n", "utf-8")
+
+        const patchText = "*** Begin Patch\n*** Update File: crlf.txt\n@@\n-beta\n+changed\n*** End Patch"
+
+        await execute({ patchText }, ctx)
+        expect(await fs.readFile(target, "utf-8")).toBe("alpha\r\nchanged\r\ngamma\r\n")
+      },
+    })
+  })
+
+  test("handles UTF-8 BOM at file start", async () => {
+    await using fixture = await tmpdir()
+    const { ctx } = makeCtx()
+
+    await Instance.provide({
+      directory: fixture.path,
+      fn: async () => {
+        const target = path.join(fixture.path, "bom.txt")
+        await fs.writeFile(target, "\uFEFFalpha\nbeta\n", "utf-8")
+
+        const patchText = "*** Begin Patch\n*** Update File: bom.txt\n@@\n-beta\n+changed\n*** End Patch"
+
+        await execute({ patchText }, ctx)
+        expect(await fs.readFile(target, "utf-8")).toBe("\uFEFFalpha\nchanged\n")
       },
     })
   })

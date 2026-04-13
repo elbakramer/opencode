@@ -549,7 +549,7 @@ export const GithubRunCommand = cmd({
         session = await Session.create({
           permission: [
             {
-              permission: "question",
+              permission: "ask_question",
               action: "deny",
               pattern: "*",
             },
@@ -868,15 +868,15 @@ export const GithubRunCommand = cmd({
 
       function subscribeSessionEvents() {
         const TOOL: Record<string, [string, string]> = {
-          todowrite: ["Todo", UI.Style.TEXT_WARNING_BOLD],
+          update_todos: ["Todo", UI.Style.TEXT_WARNING_BOLD],
           bash: ["Bash", UI.Style.TEXT_DANGER_BOLD],
-          edit: ["Edit", UI.Style.TEXT_SUCCESS_BOLD],
+          edit_file: ["Edit", UI.Style.TEXT_SUCCESS_BOLD],
           glob: ["Glob", UI.Style.TEXT_INFO_BOLD],
           grep: ["Grep", UI.Style.TEXT_INFO_BOLD],
           list: ["List", UI.Style.TEXT_INFO_BOLD],
-          read: ["Read", UI.Style.TEXT_HIGHLIGHT_BOLD],
-          write: ["Write", UI.Style.TEXT_SUCCESS_BOLD],
-          websearch: ["Search", UI.Style.TEXT_DIM_BOLD],
+          read_file: ["Read", UI.Style.TEXT_HIGHLIGHT_BOLD],
+          write_file: ["Write", UI.Style.TEXT_SUCCESS_BOLD],
+          search_web: ["Search", UI.Style.TEXT_DIM_BOLD],
         }
 
         function printEvent(color: string, type: string, title: string) {

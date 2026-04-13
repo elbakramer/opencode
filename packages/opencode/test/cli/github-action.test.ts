@@ -92,7 +92,7 @@ describe("extractResponseText", () => {
   })
 
   test("returns text even when tool parts follow", () => {
-    const parts = [createTextPart("I'll help with that."), createToolPart("todowrite", "3 todos")]
+    const parts = [createTextPart("I'll help with that."), createToolPart("update_todos", "3 todos")]
     expect(extractResponseText(parts)).toBe("I'll help with that.")
   })
 
@@ -102,8 +102,8 @@ describe("extractResponseText", () => {
   })
 
   test("returns null for tool-only response (signals summary needed)", () => {
-    // This is the exact scenario from the bug report - todowrite with no text
-    const parts = [createToolPart("todowrite", "8 todos")]
+    // This is the exact scenario from the bug report - update_todos with no text
+    const parts = [createToolPart("update_todos", "8 todos")]
     expect(extractResponseText(parts)).toBeNull()
   })
 

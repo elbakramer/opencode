@@ -3,6 +3,7 @@ import * as path from "path"
 import * as fs from "fs/promises"
 import { readFileSync } from "fs"
 import { Log } from "../util/log"
+import { detectLineEnding, normalizeForFuzzyMatch, normalizeToLF, restoreLineEndings, stripBom } from "../util/text"
 
 export namespace Patch {
   const log = Log.create({ service: "patch" })
@@ -317,7 +318,9 @@ export namespace Patch {
       throw new Error(`Failed to read file ${filePath}: ${error}`)
     }
 
-    let originalLines = originalContent.split("\n")
+    const { bom, text } = stripBom(originalContent)
+    const ending = detectLineEnding(text)
+    let originalLines = normalizeToLF(text).split("\n")
 
     // Drop trailing empty element for consistent line counting
     if (originalLines.length > 0 && originalLines[originalLines.length - 1] === "") {
@@ -332,7 +335,7 @@ export namespace Patch {
       newLines.push("")
     }
 
-    const newContent = newLines.join("\n")
+    const newContent = bom + restoreLineEndings(newLines.join("\n"), ending)
 
     // Generate unified diff
     const unifiedDiff = generateUnifiedDiff(originalContent, newContent)
@@ -363,10 +366,7 @@ export namespace Patch {
 
       // Handle pure addition (no old lines)
       if (chunk.old_lines.length === 0) {
-        const insertionIdx =
-          originalLines.length > 0 && originalLines[originalLines.length - 1] === ""
-            ? originalLines.length - 1
-            : originalLines.length
+        const insertionIdx = chunk.is_end_of_file ? originalLines.length : lineIndex
         replacements.push([insertionIdx, 0, chunk.new_lines])
         continue
       }
@@ -481,7 +481,7 @@ export namespace Patch {
       lines,
       pattern,
       startIndex,
-      (a, b) => normalizeUnicode(a.trim()) === normalizeUnicode(b.trim()),
+      (a, b) => normalizeForFuzzyMatch(normalizeUnicode(a)) === normalizeForFuzzyMatch(normalizeUnicode(b)),
       eof,
     )
     return normalized

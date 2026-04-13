@@ -1,0 +1,36 @@
+Applies one or more file changes described as a standard unified diff.
+
+Usage:
+- You must use your `read_file` tool at least once on every file you intend to modify before calling this tool. This tool will fail if the file was not read first.
+- Prefer `edit_file` for small single-file replacements. Use `patch_file` when you need to modify several files atomically, or when a change spans multiple non-adjacent hunks in one file.
+- The `patchText` parameter must be a single unified diff. Supported headers:
+  - `--- a/<path>` and `+++ b/<path>` for every file (the `a/` and `b/` prefixes are optional).
+  - `/dev/null` on the `---` side to create a new file, or on the `+++` side to delete a file.
+  - A different path on `---` vs `+++` renames the file.
+- Every hunk must begin with `@@ ... @@`. Line numbers like `-<oldStart>,<oldLines> +<newStart>,<newLines>` are optional hints — you may omit them (e.g. `@@ @@`) and rely on the surrounding context lines to locate the change. Context lines must match the current file exactly.
+- Every line inside a hunk must have exactly one of these prefixes:
+  - ` ` (single space) for unchanged context lines — copy them verbatim, preserving all whitespace and indentation.
+  - `-` for lines removed from the old file.
+  - `+` for lines added to the new file.
+- Paths must be relative to the project root. Do not include a leading `/`.
+- If any hunk fails to locate a matching context, the entire patch is rejected and no files are written. Fix the offending hunk and try again — do not retry with the same text.
+- Only use emojis if the user explicitly requests it. Avoid adding emojis to files unless asked.
+
+Example:
+
+```
+--- a/src/greet.ts
++++ b/src/greet.ts
+@@ -1,4 +1,4 @@
+ export function greet(name: string) {
+-  return `Hi ${name}`
++  return `Hello, ${name}!`
+ }
+
+--- a/src/unused.ts
++++ /dev/null
+@@ -1,3 +0,0 @@
+-export const unused = true
+-
+-export default unused
+```

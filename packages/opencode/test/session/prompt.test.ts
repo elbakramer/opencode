@@ -126,7 +126,7 @@ describe("session.prompt missing file", () => {
         if (msg.info.role !== "user") throw new Error("expected user message")
 
         const hasFailure = msg.parts.some(
-          (part) => part.type === "text" && part.synthetic && part.text.includes("Read tool failed to read"),
+          (part) => part.type === "text" && part.synthetic && part.text.includes("read_file tool failed to read"),
         )
         expect(hasFailure).toBe(true)
 
@@ -176,8 +176,8 @@ describe("session.prompt missing file", () => {
         })
         const text = stored.parts.filter((part) => part.type === "text").map((part) => part.text)
 
-        expect(text[0]?.startsWith("Called the Read tool with the following input:")).toBe(true)
-        expect(text[1]?.includes("Read tool failed to read")).toBe(true)
+        expect(text[0]?.startsWith("Called the read_file tool with the following input:")).toBe(true)
+        expect(text[1]?.includes("read_file tool failed to read")).toBe(true)
         expect(text[2]).toBe("after-file")
 
         await Session.remove(session.id)

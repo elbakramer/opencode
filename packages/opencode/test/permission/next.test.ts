@@ -49,13 +49,13 @@ test("fromConfig - mixed string and object values", () => {
   const result = Permission.fromConfig({
     bash: { "*": "allow", rm: "deny" },
     edit: "allow",
-    webfetch: "ask",
+    fetch_web: "ask",
   })
   expect(result).toEqual([
     { permission: "bash", pattern: "*", action: "allow" },
     { permission: "bash", pattern: "rm", action: "deny" },
     { permission: "edit", pattern: "*", action: "allow" },
-    { permission: "webfetch", pattern: "*", action: "ask" },
+    { permission: "fetch_web", pattern: "*", action: "ask" },
   ])
 })
 
@@ -387,18 +387,18 @@ test("disabled - disables tool when denied", () => {
   expect(result.has("read")).toBe(false)
 })
 
-test("disabled - disables edit/write/apply_patch/multiedit when edit denied", () => {
+test("disabled - disables edit_file/write_file/patch_file/edit_files when edit denied", () => {
   const result = Permission.disabled(
-    ["edit", "write", "apply_patch", "multiedit", "bash"],
+    ["edit_file", "write_file", "patch_file", "edit_files", "bash"],
     [
       { permission: "*", pattern: "*", action: "allow" },
       { permission: "edit", pattern: "*", action: "deny" },
     ],
   )
-  expect(result.has("edit")).toBe(true)
-  expect(result.has("write")).toBe(true)
-  expect(result.has("apply_patch")).toBe(true)
-  expect(result.has("multiedit")).toBe(true)
+  expect(result.has("edit_file")).toBe(true)
+  expect(result.has("write_file")).toBe(true)
+  expect(result.has("patch_file")).toBe(true)
+  expect(result.has("edit_files")).toBe(true)
   expect(result.has("bash")).toBe(false)
 })
 
@@ -444,16 +444,16 @@ test("disabled - does not disable when wildcard allow after deny", () => {
 
 test("disabled - disables multiple tools", () => {
   const result = Permission.disabled(
-    ["bash", "edit", "webfetch"],
+    ["bash", "edit_file", "fetch_web"],
     [
       { permission: "bash", pattern: "*", action: "deny" },
       { permission: "edit", pattern: "*", action: "deny" },
-      { permission: "webfetch", pattern: "*", action: "deny" },
+      { permission: "fetch_web", pattern: "*", action: "deny" },
     ],
   )
   expect(result.has("bash")).toBe(true)
-  expect(result.has("edit")).toBe(true)
-  expect(result.has("webfetch")).toBe(true)
+  expect(result.has("edit_file")).toBe(true)
+  expect(result.has("fetch_web")).toBe(true)
 })
 
 test("disabled - wildcard permission denies all tools", () => {

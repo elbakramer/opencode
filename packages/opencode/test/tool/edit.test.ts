@@ -377,6 +377,32 @@ describe("tool.edit", () => {
       })
     })
 
+    test("handles UTF-8 BOM at file start", async () => {
+      await using tmp = await tmpdir()
+      const filepath = path.join(tmp.path, "file.txt")
+      await fs.writeFile(filepath, "\uFEFFbefore\nold\nafter\n", "utf-8")
+
+      await Instance.provide({
+        directory: tmp.path,
+        fn: async () => {
+          await FileTime.read(ctx.sessionID, filepath)
+
+          const edit = await EditTool.init()
+          await edit.execute(
+            {
+              filePath: filepath,
+              oldString: "old",
+              newString: "new",
+            },
+            ctx,
+          )
+
+          const content = await fs.readFile(filepath, "utf-8")
+          expect(content).toBe("\uFEFFbefore\nnew\nafter\n")
+        },
+      })
+    })
+
     test("throws error when oldString equals newString", async () => {
       await using tmp = await tmpdir()
       const filepath = path.join(tmp.path, "file.txt")

@@ -807,7 +807,7 @@ describe("session.message-v2.toModelMessage", () => {
             ...basePart(assistantID, "a2"),
             type: "tool",
             callID: "call-running",
-            tool: "read",
+            tool: "read_file",
             state: {
               status: "running",
               input: { path: "/tmp" },
@@ -838,7 +838,7 @@ describe("session.message-v2.toModelMessage", () => {
           {
             type: "tool-call",
             toolCallId: "call-running",
-            toolName: "read",
+            toolName: "read_file",
             input: { path: "/tmp" },
             providerExecuted: undefined,
           },
@@ -856,7 +856,7 @@ describe("session.message-v2.toModelMessage", () => {
           {
             type: "tool-result",
             toolCallId: "call-running",
-            toolName: "read",
+            toolName: "read_file",
             output: { type: "error-text", value: "[Tool execution was interrupted]" },
           },
         ],

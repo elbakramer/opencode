@@ -32,7 +32,7 @@ function loaded(filepath: string): MessageV2.WithParts[] {
           sessionID,
           type: "tool",
           callID: "call-loaded-1",
-          tool: "read",
+          tool: "read_file",
           state: {
             status: "completed",
             input: {},

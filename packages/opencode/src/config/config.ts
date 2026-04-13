@@ -486,11 +486,11 @@ export namespace Config {
           bash: PermissionRule.optional(),
           task: PermissionRule.optional(),
           external_directory: PermissionRule.optional(),
-          todowrite: PermissionAction.optional(),
-          question: PermissionAction.optional(),
-          webfetch: PermissionAction.optional(),
-          websearch: PermissionAction.optional(),
-          codesearch: PermissionAction.optional(),
+          update_todos: PermissionAction.optional(),
+          ask_question: PermissionAction.optional(),
+          fetch_web: PermissionAction.optional(),
+          search_web: PermissionAction.optional(),
+          search_code: PermissionAction.optional(),
           lsp: PermissionRule.optional(),
           doom_loop: PermissionAction.optional(),
           skill: PermissionRule.optional(),
@@ -588,8 +588,17 @@ export namespace Config {
       const permission: Permission = {}
       for (const [tool, enabled] of Object.entries(agent.tools ?? {})) {
         const action = enabled ? "allow" : "deny"
-        // write, edit, patch, multiedit all map to edit permission
-        if (tool === "write" || tool === "edit" || tool === "patch" || tool === "multiedit") {
+        // write, edit, patch, and multi-edit tool aliases all map to edit permission
+        if (
+          tool === "write" ||
+          tool === "edit" ||
+          tool === "patch" ||
+          tool === "multiedit" ||
+          tool === "write_file" ||
+          tool === "edit_file" ||
+          tool === "patch_file" ||
+          tool === "edit_files"
+        ) {
           permission.edit = action
         } else {
           permission[tool] = action
@@ -1501,7 +1510,16 @@ export namespace Config {
             const perms: Record<string, Config.PermissionAction> = {}
             for (const [tool, enabled] of Object.entries(result.tools)) {
               const action: Config.PermissionAction = enabled ? "allow" : "deny"
-              if (tool === "write" || tool === "edit" || tool === "patch" || tool === "multiedit") {
+              if (
+                tool === "write" ||
+                tool === "edit" ||
+                tool === "patch" ||
+                tool === "multiedit" ||
+                tool === "write_file" ||
+                tool === "edit_file" ||
+                tool === "patch_file" ||
+                tool === "edit_files"
+              ) {
                 perms.edit = action
                 continue
               }

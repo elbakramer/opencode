@@ -369,7 +369,7 @@ export namespace ACP {
                   })
                 }
 
-                if (part.tool === "todowrite") {
+                if (part.tool === "update_todos") {
                   const parsedTodos = z.array(Todo.Info).safeParse(JSON.parse(part.state.output))
                   if (parsedTodos.success) {
                     await this.connection
@@ -905,7 +905,7 @@ export namespace ACP {
                 })
               }
 
-              if (part.tool === "todowrite") {
+              if (part.tool === "update_todos") {
                 const parsedTodos = z.array(Todo.Info).safeParse(JSON.parse(part.state.output))
                 if (parsedTodos.success) {
                   await this.connection
@@ -1557,7 +1557,7 @@ export namespace ACP {
     switch (tool) {
       case "bash":
         return "execute"
-      case "webfetch":
+      case "fetch_web":
         return "fetch"
 
       case "edit":

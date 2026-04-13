@@ -90,7 +90,7 @@ export namespace Agent {
               "*": "ask",
               ...Object.fromEntries(whitelistedDirs.map((dir) => [dir, "allow"])),
             },
-            question: "deny",
+            ask_question: "deny",
             plan_enter: "deny",
             plan_exit: "deny",
             // mirrors github.com/github/gitignore Node.gitignore pattern for .env files
@@ -112,7 +112,7 @@ export namespace Agent {
               permission: Permission.merge(
                 defaults,
                 Permission.fromConfig({
-                  question: "allow",
+                  ask_question: "allow",
                   plan_enter: "allow",
                 }),
                 user,
@@ -127,7 +127,7 @@ export namespace Agent {
               permission: Permission.merge(
                 defaults,
                 Permission.fromConfig({
-                  question: "allow",
+                  ask_question: "allow",
                   plan_exit: "allow",
                   external_directory: {
                     [path.join(Global.Path.data, "plans", "*")]: "allow",
@@ -150,7 +150,7 @@ export namespace Agent {
               permission: Permission.merge(
                 defaults,
                 Permission.fromConfig({
-                  todowrite: "deny",
+                  update_todos: "deny",
                 }),
                 user,
               ),
@@ -168,10 +168,10 @@ export namespace Agent {
                   glob: "allow",
                   list: "allow",
                   bash: "allow",
-                  webfetch: "allow",
-                  websearch: "allow",
-                  codesearch: "allow",
-                  read: "allow",
+                  fetch_web: "allow",
+                  search_web: "allow",
+                  search_code: "allow",
+                  read_file: "allow",
                   external_directory: {
                     "*": "ask",
                     ...Object.fromEntries(whitelistedDirs.map((dir) => [dir, "allow"])),

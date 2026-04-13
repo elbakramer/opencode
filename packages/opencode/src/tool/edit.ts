@@ -18,23 +18,11 @@ import { Filesystem } from "../util/filesystem"
 import { Instance } from "../project/instance"
 import { Snapshot } from "@/snapshot"
 import { assertExternalDirectory } from "./external-directory"
+import { detectLineEnding, normalizeForFuzzyMatch, normalizeToLF, restoreLineEndings, stripBom } from "../util/text"
 
 const MAX_DIAGNOSTICS_PER_FILE = 20
 
-function normalizeLineEndings(text: string): string {
-  return text.replaceAll("\r\n", "\n")
-}
-
-function detectLineEnding(text: string): "\n" | "\r\n" {
-  return text.includes("\r\n") ? "\r\n" : "\n"
-}
-
-function convertToLineEnding(text: string, ending: "\n" | "\r\n"): string {
-  if (ending === "\n") return text
-  return text.replaceAll("\n", "\r\n")
-}
-
-export const EditTool = Tool.define("edit", {
+export const EditTool = Tool.define("edit_file", {
   description: DESCRIPTION,
   parameters: z.object({
     filePath: z.string().describe("The absolute path to the file to modify"),
@@ -88,14 +76,15 @@ export const EditTool = Tool.define("edit", {
       await FileTime.assert(ctx.sessionID, filePath)
       contentOld = await Filesystem.readText(filePath)
 
-      const ending = detectLineEnding(contentOld)
-      const old = convertToLineEnding(normalizeLineEndings(params.oldString), ending)
-      const next = convertToLineEnding(normalizeLineEndings(params.newString), ending)
+      const { bom, text } = stripBom(contentOld)
+      const ending = detectLineEnding(text)
+      const old = restoreLineEndings(normalizeToLF(params.oldString), ending)
+      const next = restoreLineEndings(normalizeToLF(params.newString), ending)
 
-      contentNew = replace(contentOld, old, next, params.replaceAll)
+      contentNew = bom + replace(text, old, next, params.replaceAll)
 
       diff = trimDiff(
-        createTwoFilesPatch(filePath, filePath, normalizeLineEndings(contentOld), normalizeLineEndings(contentNew)),
+        createTwoFilesPatch(filePath, filePath, normalizeToLF(contentOld), normalizeToLF(contentNew)),
       )
       await ctx.ask({
         permission: "edit",
@@ -116,7 +105,7 @@ export const EditTool = Tool.define("edit", {
       })
       contentNew = await Filesystem.readText(filePath)
       diff = trimDiff(
-        createTwoFilesPatch(filePath, filePath, normalizeLineEndings(contentOld), normalizeLineEndings(contentNew)),
+        createTwoFilesPatch(filePath, filePath, normalizeToLF(contentOld), normalizeToLF(contentNew)),
       )
       await FileTime.read(ctx.sessionID, filePath)
     })
@@ -415,6 +404,23 @@ export const WhitespaceNormalizedReplacer: Replacer = function* (content, find) 
   }
 }
 
+export const FuzzyNormalizedReplacer: Replacer = function* (content, find) {
+  const body = stripBom(content).text
+  const lines = body.split("\n")
+  const findLines = find.split("\n")
+  const size = findLines[findLines.length - 1] === "" ? findLines.length - 1 : findLines.length
+
+  if (size <= 0) return
+
+  const want = normalizeForFuzzyMatch(findLines.slice(0, size).join("\n"))
+  for (let i = 0; i <= lines.length - size; i++) {
+    const block = lines.slice(i, i + size).join("\n")
+    if (normalizeForFuzzyMatch(block) === want) {
+      yield block
+    }
+  }
+}
+
 export const IndentationFlexibleReplacer: Replacer = function* (content, find) {
   const removeIndentation = (text: string) => {
     const lines = text.split("\n")
@@ -637,6 +643,7 @@ export function replace(content: string, oldString: string, newString: string, r
     SimpleReplacer,
     LineTrimmedReplacer,
     BlockAnchorReplacer,
+    FuzzyNormalizedReplacer,
     WhitespaceNormalizedReplacer,
     IndentationFlexibleReplacer,
     EscapeNormalizedReplacer,

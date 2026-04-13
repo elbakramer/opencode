@@ -14,7 +14,21 @@ import type { Argv } from "yargs"
 
 type AgentMode = "all" | "primary" | "subagent"
 
-const AVAILABLE_TOOLS = ["bash", "read", "write", "edit", "list", "glob", "grep", "webfetch", "task", "todowrite"]
+const AVAILABLE_TOOLS = [
+  "bash",
+  "read_file",
+  "write_file",
+  "edit_file",
+  "edit_files",
+  "list",
+  "glob",
+  "grep",
+  "fetch_web",
+  "search_web",
+  "task",
+  "update_todos",
+  "patch_file",
+]
 
 const AgentCreateCommand = cmd({
   command: "create",

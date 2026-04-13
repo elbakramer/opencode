@@ -361,7 +361,7 @@ export const RunCommand = cmd({
 
     const rules: Permission.Ruleset = [
       {
-        permission: "question",
+        permission: "ask_question",
         action: "deny",
         pattern: "*",
       },
@@ -420,14 +420,14 @@ export const RunCommand = cmd({
           if (part.tool === "glob") return glob(props<typeof GlobTool>(part))
           if (part.tool === "grep") return grep(props<typeof GrepTool>(part))
           if (part.tool === "list") return list(props<typeof ListTool>(part))
-          if (part.tool === "read") return read(props<typeof ReadTool>(part))
-          if (part.tool === "write") return write(props<typeof WriteTool>(part))
-          if (part.tool === "webfetch") return webfetch(props<typeof WebFetchTool>(part))
-          if (part.tool === "edit") return edit(props<typeof EditTool>(part))
-          if (part.tool === "codesearch") return codesearch(props<typeof CodeSearchTool>(part))
-          if (part.tool === "websearch") return websearch(props<typeof WebSearchTool>(part))
+          if (part.tool === "read_file") return read(props<typeof ReadTool>(part))
+          if (part.tool === "write_file") return write(props<typeof WriteTool>(part))
+          if (part.tool === "fetch_web") return webfetch(props<typeof WebFetchTool>(part))
+          if (part.tool === "edit_file") return edit(props<typeof EditTool>(part))
+          if (part.tool === "search_code") return codesearch(props<typeof CodeSearchTool>(part))
+          if (part.tool === "search_web") return websearch(props<typeof WebSearchTool>(part))
           if (part.tool === "task") return task(props<typeof TaskTool>(part))
-          if (part.tool === "todowrite") return todo(props<typeof TodoWriteTool>(part))
+          if (part.tool === "update_todos") return todo(props<typeof TodoWriteTool>(part))
           if (part.tool === "skill") return skill(props<typeof SkillTool>(part))
           return fallback(part)
         } catch {

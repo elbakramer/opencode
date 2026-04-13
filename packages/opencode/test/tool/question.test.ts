@@ -30,7 +30,7 @@ const pending = Effect.fn("QuestionToolTest.pending")(function* (question: Quest
   }
 })
 
-describe("tool.question", () => {
+describe("tool.ask_question", () => {
   it.live("should successfully execute with valid question parameters", () =>
     provideTmpdirInstance(() =>
       Effect.gen(function* () {

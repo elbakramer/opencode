@@ -23,10 +23,38 @@ const parameters = z.object({
   filePath: z.string().describe("The absolute path to the file or directory to read"),
   offset: z.coerce.number().describe("The line number to start reading from (1-indexed)").optional(),
   limit: z.coerce.number().describe("The maximum number of lines to read (defaults to 2000)").optional(),
+  line_numbers: z
+    .coerce
+    .boolean()
+    .describe("Whether to prefix file lines with aligned line numbers (defaults to true)")
+    .optional(),
 })
 
+function head(filepath: string, type: "file" | "directory") {
+  return [`Path: \`${filepath}\``, `Type: \`${type}\``, ""].join("\n")
+}
+
+function fence(input: string) {
+  const size = Math.max(
+    3,
+    ...Array.from(input.matchAll(/~+/g), (item) => item[0].length + 1),
+  )
+  return "~".repeat(size)
+}
+
+function block(input: string) {
+  const mark = fence(input)
+  return [mark, input, mark].join("\n")
+}
+
+function format(input: string[], offset: number, lineNumbers: boolean) {
+  if (!lineNumbers) return input.join("\n")
+  const size = String(offset + input.length - 1).length
+  return input.map((line, i) => `${String(i + offset).padStart(size)}: ${line}`).join("\n")
+}
+
 export const ReadTool = Tool.defineEffect(
-  "read",
+  "read_file",
   Effect.gen(function* () {
     const fs = yield* AppFileSystem.Service
     const instruction = yield* Instruction.Service
@@ -128,14 +156,11 @@ export const ReadTool = Tool.defineEffect(
         return {
           title,
           output: [
-            `<path>${filepath}</path>`,
-            `<type>directory</type>`,
-            `<entries>`,
-            sliced.join("\n"),
+            head(filepath, "directory"),
+            block(sliced.join("\n")),
             truncated
               ? `\n(Showing ${sliced.length} of ${items.length} entries. Use 'offset' parameter to read beyond entry ${offset + sliced.length})`
               : `\n(${items.length} entries)`,
-            `</entries>`,
           ].join("\n"),
           metadata: {
             preview: sliced.slice(0, 20).join("\n"),
@@ -183,8 +208,8 @@ export const ReadTool = Tool.defineEffect(
         )
       }
 
-      let output = [`<path>${filepath}</path>`, `<type>file</type>`, "<content>" + "\n"].join("\n")
-      output += file.raw.map((line, i) => `${i + file.offset}: ${line}`).join("\n")
+      const body = format(file.raw, file.offset, params.line_numbers ?? true)
+      let output = [head(filepath, "file"), block(body)].join("\n")
 
       const last = file.offset + file.raw.length - 1
       const next = last + 1
@@ -196,8 +221,6 @@ export const ReadTool = Tool.defineEffect(
       } else {
         output += `\n\n(End of file - total ${file.count} lines)`
       }
-      output += "\n</content>"
-
       yield* warm(filepath, ctx.sessionID)
 
       if (loaded.length > 0) {

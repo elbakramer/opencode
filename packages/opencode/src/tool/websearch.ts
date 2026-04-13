@@ -56,7 +56,7 @@ interface McpSearchResponse {
   }
 }
 
-export const WebSearchTool = Tool.define("websearch", async () => {
+export const WebSearchTool = Tool.define("search_web", async () => {
   return {
     get description() {
       return DESCRIPTION.replace("{{year}}", new Date().getFullYear().toString())
@@ -64,7 +64,7 @@ export const WebSearchTool = Tool.define("websearch", async () => {
     parameters: Parameters,
     async execute(params, ctx) {
       await ctx.ask({
-        permission: "websearch",
+        permission: "search_web",
         patterns: [params.query],
         always: ["*"],
         metadata: {

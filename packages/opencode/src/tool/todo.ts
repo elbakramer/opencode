@@ -13,7 +13,7 @@ type Metadata = {
 }
 
 export const TodoWriteTool = Tool.defineEffect<typeof parameters, Metadata, Todo.Service>(
-  "todowrite",
+  "update_todos",
   Effect.gen(function* () {
     const todo = yield* Todo.Service
 
@@ -22,7 +22,7 @@ export const TodoWriteTool = Tool.defineEffect<typeof parameters, Metadata, Todo
       parameters,
       async execute(params: z.infer<typeof parameters>, ctx: Tool.Context<Metadata>) {
         await ctx.ask({
-          permission: "todowrite",
+          permission: "update_todos",
           patterns: ["*"],
           always: ["*"],
           metadata: {},

@@ -73,7 +73,7 @@ test("explore agent denies edit and write", async () => {
       expect(explore?.mode).toBe("subagent")
       expect(evalPerm(explore, "edit")).toBe("deny")
       expect(evalPerm(explore, "write")).toBe("deny")
-      expect(evalPerm(explore, "todowrite")).toBe("deny")
+      expect(evalPerm(explore, "update_todos")).toBe("deny")
     },
   })
 })
@@ -101,7 +101,7 @@ test("general agent denies todo tools", async () => {
       expect(general).toBeDefined()
       expect(general?.mode).toBe("subagent")
       expect(general?.hidden).toBeUndefined()
-      expect(evalPerm(general, "todowrite")).toBe("deny")
+      expect(evalPerm(general, "update_todos")).toBe("deny")
     },
   })
 })
@@ -435,13 +435,13 @@ test("default permission includes doom_loop and external_directory as ask", asyn
   })
 })
 
-test("webfetch is allowed by default", async () => {
+test("fetch_web is allowed by default", async () => {
   await using tmp = await tmpdir()
   await Instance.provide({
     directory: tmp.path,
     fn: async () => {
       const build = await Agent.get("build")
-      expect(evalPerm(build, "webfetch")).toBe("allow")
+      expect(evalPerm(build, "fetch_web")).toBe("allow")
     },
   })
 })

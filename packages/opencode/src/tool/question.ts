@@ -13,7 +13,7 @@ type Metadata = {
 }
 
 export const QuestionTool = Tool.defineEffect<typeof parameters, Metadata, Question.Service>(
-  "question",
+  "ask_question",
   Effect.gen(function* () {
     const question = yield* Question.Service
 

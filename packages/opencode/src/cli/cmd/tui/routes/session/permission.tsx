@@ -316,7 +316,7 @@ export function PermissionPrompt(props: { request: PermissionRequest }) {
               }
             }
 
-            if (permission === "webfetch") {
+            if (permission === "fetch_web") {
               const url = typeof data.url === "string" ? data.url : ""
               return {
                 icon: "%",
@@ -331,7 +331,7 @@ export function PermissionPrompt(props: { request: PermissionRequest }) {
               }
             }
 
-            if (permission === "websearch") {
+            if (permission === "search_web") {
               const query = typeof data.query === "string" ? data.query : ""
               return {
                 icon: "◈",
@@ -346,7 +346,7 @@ export function PermissionPrompt(props: { request: PermissionRequest }) {
               }
             }
 
-            if (permission === "codesearch") {
+            if (permission === "search_code") {
               const query = typeof data.query === "string" ? data.query : ""
               return {
                 icon: "◇",

@@ -1542,7 +1542,7 @@ function ToolPart(props: { last: boolean; part: ToolPart; message: AssistantMess
         <Match when={props.part.tool === "glob"}>
           <Glob {...toolprops} />
         </Match>
-        <Match when={props.part.tool === "read"}>
+        <Match when={props.part.tool === "read_file"}>
           <Read {...toolprops} />
         </Match>
         <Match when={props.part.tool === "grep"}>
@@ -1551,31 +1551,31 @@ function ToolPart(props: { last: boolean; part: ToolPart; message: AssistantMess
         <Match when={props.part.tool === "list"}>
           <List {...toolprops} />
         </Match>
-        <Match when={props.part.tool === "webfetch"}>
+        <Match when={props.part.tool === "fetch_web"}>
           <WebFetch {...toolprops} />
         </Match>
-        <Match when={props.part.tool === "codesearch"}>
+        <Match when={props.part.tool === "search_code"}>
           <CodeSearch {...toolprops} />
         </Match>
-        <Match when={props.part.tool === "websearch"}>
+        <Match when={props.part.tool === "search_web"}>
           <WebSearch {...toolprops} />
         </Match>
-        <Match when={props.part.tool === "write"}>
+        <Match when={props.part.tool === "write_file"}>
           <Write {...toolprops} />
         </Match>
-        <Match when={props.part.tool === "edit"}>
+        <Match when={props.part.tool === "edit_file"}>
           <Edit {...toolprops} />
         </Match>
         <Match when={props.part.tool === "task"}>
           <Task {...toolprops} />
         </Match>
-        <Match when={props.part.tool === "apply_patch"}>
+        <Match when={props.part.tool === "patch_file"}>
           <ApplyPatch {...toolprops} />
         </Match>
-        <Match when={props.part.tool === "todowrite"}>
+        <Match when={props.part.tool === "update_todos"}>
           <TodoWrite {...toolprops} />
         </Match>
-        <Match when={props.part.tool === "question"}>
+        <Match when={props.part.tool === "ask_question"}>
           <Question {...toolprops} />
         </Match>
         <Match when={props.part.tool === "skill"}>

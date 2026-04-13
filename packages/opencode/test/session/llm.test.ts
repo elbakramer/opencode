@@ -94,7 +94,7 @@ describe("session.llm.hasToolCalls", () => {
           {
             type: "tool-call",
             toolCallId: "call-456",
-            toolName: "read",
+            toolName: "read_file",
           },
         ],
       },
@@ -587,7 +587,7 @@ describe("session.llm.stream", () => {
           name: "test",
           mode: "primary",
           options: {},
-          permission: [{ permission: "question", pattern: "*", action: "deny" }],
+          permission: [{ permission: "ask_question", pattern: "*", action: "deny" }],
         } satisfies Agent.Info
 
         const user = {
@@ -597,7 +597,7 @@ describe("session.llm.stream", () => {
           time: { created: Date.now() },
           agent: agent.name,
           model: { providerID: ProviderID.make(providerID), modelID: resolved.id },
-          tools: { question: true },
+          tools: { ask_question: true },
         } satisfies MessageV2.User
 
         const stream = await LLM.stream({
@@ -605,12 +605,12 @@ describe("session.llm.stream", () => {
           sessionID,
           model: resolved,
           agent,
-          permission: [{ permission: "question", pattern: "*", action: "allow" }],
+          permission: [{ permission: "ask_question", pattern: "*", action: "allow" }],
           system: ["You are a helpful assistant."],
           abort: new AbortController().signal,
           messages: [{ role: "user", content: "Hello" }],
           tools: {
-            question: tool({
+            ask_question: tool({
               description: "Ask a question",
               inputSchema: z.object({}),
               execute: async () => ({ output: "" }),
@@ -623,7 +623,7 @@ describe("session.llm.stream", () => {
 
         const capture = await request
         const tools = capture.body.tools as Array<{ function?: { name?: string } }> | undefined
-        expect(tools?.some((item) => item.function?.name === "question")).toBe(true)
+        expect(tools?.some((item) => item.function?.name === "ask_question")).toBe(true)
       },
     })
   })

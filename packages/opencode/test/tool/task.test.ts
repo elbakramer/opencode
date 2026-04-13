@@ -324,7 +324,7 @@ describe("tool.task", () => {
     ),
   )
 
-  it.live("execute shapes child permissions for task, todowrite, and primary tools", () =>
+  it.live("execute shapes child permissions for task, update_todos, and primary tools", () =>
     provideTmpdirInstance(
       () =>
         Effect.gen(function* () {
@@ -371,7 +371,7 @@ describe("tool.task", () => {
           expect(child.parentID).toBe(chat.id)
           expect(child.permission).toEqual([
             {
-              permission: "todowrite",
+              permission: "update_todos",
               pattern: "*",
               action: "deny",
             },
@@ -387,7 +387,7 @@ describe("tool.task", () => {
             },
           ])
           expect(seen?.tools).toEqual({
-            todowrite: false,
+            update_todos: false,
             bash: false,
             read: false,
           })
